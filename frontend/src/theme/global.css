@@ -1,0 +1,57 @@
+/* src/theme/global.css */
+
+html, body, #root {
+    height: 100%;
+    margin: 0;
+  }
+  
+  body {
+    margin: 0;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: system-ui, sans-serif;
+  }
+  
+  .panel {
+    background: var(--bg-panel);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04),
+                0 8px 30px rgba(0,0,0,0.35);
+  }
+  
+  .notes-list-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  
+  .notes-list-item:hover {
+    background: rgba(255,255,255,0.05);
+  }
+  
+  .notes-list-item.active {
+    background: var(--accent);
+    color: var(--text-dark);
+  }
+  
+  .input {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: none;
+  }
+  
+  textarea, input {
+    border-radius: 6px;
+    padding: 8px;
+  }
+  
+  .button-primary {
+    background: var(--accent);
+    color: var(--text-dark);
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  
