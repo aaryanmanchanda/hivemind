@@ -143,9 +143,39 @@ exports.updateNote = async (userId, noteId, title, content) => {
 
 
 exports.deleteNote = async (userId, noteId) => {
-  await pool.query(
-    `DELETE FROM notes WHERE id = $1 AND user_id = $2`,
-    [noteId, userId]
-  );
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Delete edges involving this note
+    await client.query(
+      `DELETE FROM note_links
+       WHERE from_note_id = $1 OR to_note_id = $1`,
+      [noteId]
+    );
+
+    // 2. Delete the note itself
+    const result = await client.query(
+      `DELETE FROM notes
+       WHERE id = $1 AND user_id = $2
+       RETURNING *`,
+      [noteId, userId]
+    );
+
+    if (result.rowCount === 0) {
+      throw new Error("Note not found");
+    }
+
+    await client.query("COMMIT");
+    return result.rows[0];
+
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
 };
+
 

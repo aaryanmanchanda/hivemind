@@ -113,14 +113,25 @@ export function shadeColor(hex, percent) {
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
 
+// src/theme/theme.js
+
 export function applyThemeVariables(themeKey) {
-  const themeVars = COLORWAYS[themeKey];
-  if (!themeVars) return;
-  for (const key in themeVars) {
-    if (key.startsWith('--')) {
-      document.documentElement.style.setProperty(key, themeVars[key]);
-    }
+    const theme = COLORWAYS[themeKey];
+    if (!theme) return;
+  
+    const root = document.documentElement;
+  
+    // Apply all CSS variables in the theme object
+    Object.entries(theme).forEach(([key, value]) => {
+      if (key.startsWith("--")) {
+        root.style.setProperty(key, value);
+      }
+    });
+  
+    // Set light/dark mode flag for markdown contrast
+    const mode = theme.isDark ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme-mode", mode);
   }
-}
+  
 
 // source: :contentReference[oaicite:0]{index=0}

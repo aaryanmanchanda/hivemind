@@ -1,10 +1,20 @@
 // src/pages/Dashboard.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import NotesPanel from '../components/NotesPanel';
+import Navbar from '../components/Navbar';
+import { useNavigate } from 'react-router-dom';
 
 const Dashboard = () => {
   const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [themeKey, setThemeKey] = useState(localStorage.getItem('theme') || 'redBlack');
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div
@@ -15,14 +25,14 @@ const Dashboard = () => {
         flexDirection: 'column',
       }}
     >
-      <div style={{ marginBottom: 8 }}>
-        <button className="button-primary" onClick={logout}>
-          Logout
-        </button>
-      </div>
+      <Navbar
+        onSearch={setSearchQuery}
+        onThemeChange={setThemeKey}
+        onLogout={handleLogout}
+      />
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <NotesPanel />
+        <NotesPanel searchQuery={searchQuery} themeKey={themeKey} />
       </div>
     </div>
   );

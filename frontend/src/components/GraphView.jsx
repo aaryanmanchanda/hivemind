@@ -27,86 +27,74 @@ function triggerWaterFloat(network) {
   });
 
   setTimeout(() => {
-    network.setOptions({
-      physics: {
-        enabled: false,
-      },
-    });
+    network.setOptions({ physics: { enabled: false } });
   }, 1200);
 }
 
-const GraphView = ({ onSelectNode, refreshTrigger }) => {
+const GraphView = ({ onSelectNode, refreshTrigger, themeKey }) => {
   const containerRef = useRef(null);
   const networkRef = useRef(null);
-  const nodesRef = useRef(new DataSet());
-  const edgesRef = useRef(new DataSet());
-  const initializedRef = useRef(false);
+  const nodesDatasetRef = useRef(new DataSet());
+  const edgesDatasetRef = useRef(new DataSet());
 
-  const fetchGraphAndUpdateDatasets = async () => {
-    try {
-      const res = await client.get('/graph');
-      const { nodes = [], edges = [] } = res.data || {};
+  const updateGraph = async () => {
+    const res = await client.get('/graph');
+    const { nodes = [], edges = [] } = res.data || {};
 
-      const connectionCount = {};
-      edges.forEach((e) => {
-        connectionCount[e.from_note_id] =
-          (connectionCount[e.from_note_id] || 0) + 1;
-        connectionCount[e.to_note_id] =
-          (connectionCount[e.to_note_id] || 0) + 1;
-      });
+    const styles = getComputedStyle(document.documentElement);
+    const accent = styles.getPropertyValue('--accent').trim();
+    const text = styles.getPropertyValue('--text-main').trim();
+    const bg = styles.getPropertyValue('--bg-main').trim();
 
-      const styles = getComputedStyle(document.documentElement);
-      const accent = styles.getPropertyValue('--accent').trim();
-      const textMain = styles.getPropertyValue('--text-main').trim();
-      const bgMain = styles.getPropertyValue('--bg-main').trim();
-
-      containerRef.current.style.background = bgMain;
-
-      const newNodes = nodes.map((n) => ({
-        id: n.id,
-        label: n.title,
-        shape: 'dot',
-        size: 10 + (connectionCount[n.id] || 0) * 2,
-        color: { background: accent, border: accent },
-        font: { color: textMain },
-      }));
-
-      const edgeColor = hexToRgba(accent, 0.25);
-
-      const newEdges = edges.map((e) => ({
-        id: `${e.from_note_id}-${e.to_note_id}`,
-        from: e.from_note_id,
-        to: e.to_note_id,
-        color: { color: edgeColor },
-        smooth: true,
-        width: 1.5,
-      }));
-
-      const newNodeIds = newNodes.map((n) => n.id);
-      const newEdgeIds = newEdges.map((e) => e.id);
-
-      nodesRef.current.update(newNodes);
-      edgesRef.current.update(newEdges);
-
-      nodesRef.current.getIds().forEach((id) => {
-        if (!newNodeIds.includes(id)) nodesRef.current.remove(id);
-      });
-
-      edgesRef.current.getIds().forEach((id) => {
-        if (!newEdgeIds.includes(id)) edgesRef.current.remove(id);
-      });
-
-      triggerWaterFloat(networkRef.current);
-    } catch (err) {
-      console.error(err);
+    if (networkRef.current) {
+      networkRef.current.canvas.frame.canvas.style.backgroundColor = bg;
     }
+
+    const newNodes = nodes.map((n) => ({
+      id: n.id,
+      label: n.title,
+      size: 7,
+      color: { background: accent, border: accent },
+      font: { color: text },
+    }));
+
+    const newEdges = edges.map((e) => ({
+      id: `${e.from_note_id}-${e.to_note_id}`,
+      from: e.from_note_id,
+      to: e.to_note_id,
+      color: { color: hexToRgba(accent, 0.25) },
+      width: 1.5,
+    }));
+
+    const newNodeIds = new Set(newNodes.map((n) => n.id));
+    const newEdgeIds = new Set(newEdges.map((e) => e.id));
+
+    nodesDatasetRef.current.getIds().forEach((id) => {
+      if (!newNodeIds.has(id)) nodesDatasetRef.current.remove(id);
+    });
+
+    edgesDatasetRef.current.getIds().forEach((id) => {
+      if (!newEdgeIds.has(id)) edgesDatasetRef.current.remove(id);
+    });
+
+    nodesDatasetRef.current.update(newNodes);
+    edgesDatasetRef.current.update(newEdges);
+
+    triggerWaterFloat(networkRef.current);
   };
 
   useEffect(() => {
     if (!networkRef.current) {
       const options = {
         physics: {
-          enabled: false,
+          enabled: true,
+          solver: 'forceAtlas2Based',
+          forceAtlas2Based: {
+            gravitationalConstant: -100,
+            springLength: 180,
+            springConstant: 0.015,
+            avoidOverlap: 1,
+          },
         },
         interaction: {
           hover: true,
@@ -116,48 +104,66 @@ const GraphView = ({ onSelectNode, refreshTrigger }) => {
         },
         nodes: {
           shape: 'dot',
-          shadow: true,
-          shadowColor: 'rgba(0,0,0,0.4)',
-          font: { size: 14 },
+          borderWidth: 1,
+          mass: 2,
         },
         edges: {
-          smooth: true,
-          width: 1.5,
+          smooth: false,
         },
       };
 
       networkRef.current = new Network(
         containerRef.current,
-        { nodes: nodesRef.current, edges: edgesRef.current },
+        {
+          nodes: nodesDatasetRef.current,
+          edges: edgesDatasetRef.current,
+        },
         options
       );
 
       networkRef.current.on('click', (params) => {
-        if (params.nodes.length > 0) {
-          onSelectNode(params.nodes[0]);
-        }
+        if (params.nodes.length > 0) onSelectNode(params.nodes[0]);
       });
 
-      if (!initializedRef.current) {
-        networkRef.current.fit({
-          animation: {
-            duration: 600,
-            easingFunction: 'easeInOutQuad',
-          },
-        });
+      networkRef.current.stabilize(300);
 
-        networkRef.current.setOptions({
-          physics: { enabled: false },
-        });
-
-        initializedRef.current = true;
-      }
+      networkRef.current.canvas.frame.canvas.style.backgroundColor =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--bg-main')
+          .trim();
     }
   }, [onSelectNode]);
 
   useEffect(() => {
-    fetchGraphAndUpdateDatasets();
+    updateGraph();
   }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (!networkRef.current) return;
+
+    const styles = getComputedStyle(document.documentElement);
+    const accent = styles.getPropertyValue('--accent').trim();
+    const text = styles.getPropertyValue('--text-main').trim();
+    const bg = styles.getPropertyValue('--bg-main').trim();
+
+    nodesDatasetRef.current.forEach((node) => {
+      nodesDatasetRef.current.update({
+        id: node.id,
+        color: { background: accent, border: accent },
+        font: { color: text },
+      });
+    });
+
+    edgesDatasetRef.current.forEach((edge) => {
+      edgesDatasetRef.current.update({
+        id: edge.id,
+        color: { color: accent, opacity: 0.25 },
+      });
+    });
+
+    networkRef.current.canvas.frame.canvas.style.backgroundColor = bg;
+    networkRef.current.redraw();
+  }, [themeKey]);
 
   return <div ref={containerRef} style={{ width: '100%', height: '100%' }} />;
 };

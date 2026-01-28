@@ -3,7 +3,7 @@ import React from 'react';
 
 const NotesList = ({ notes, selectedNoteId, onSelect }) => {
   return (
-    <div className="panel" style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
+    <div className="panel notes-list" style={{ flex: 1, padding: 8 }}>
       <button
         className="button-primary"
         style={{ marginBottom: 8 }}
@@ -11,6 +11,8 @@ const NotesList = ({ notes, selectedNoteId, onSelect }) => {
       >
         + New Note
       </button>
+
+      {notes.length === 0 && <div>No notes found.</div>}
 
       {notes.map((note) => {
         const isActive = selectedNoteId === note.id;

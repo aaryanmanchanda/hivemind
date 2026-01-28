@@ -5,68 +5,87 @@ import NotesList from './NotesList';
 import NoteEditor from './NoteEditor';
 import MarkdownPreview from './MarkdownPreview';
 import GraphView from './GraphView';
+import Split from 'react-split';
 
-const NotesPanel = () => {
+const NotesPanel = ({ searchQuery, themeKey }) => {
   const [notes, setNotes] = useState([]);
   const [selectedNoteId, setSelectedNoteId] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [draftContent, setDraftContent] = useState('');
 
   useEffect(() => {
     const fetchNotes = async () => {
-      try {
-        const res = await client.get('/notes');
-        setNotes(res.data || []);
-      } catch (err) {
-        console.error(err);
-      }
+      const res = await client.get('/notes');
+      setNotes(res.data || []);
     };
-
     fetchNotes();
   }, []);
 
   const selectedNote = notes.find((n) => n.id === selectedNoteId);
 
-  const handleNotesUpdated = () => {
-    setRefreshTrigger((v) => v + 1);
+  useEffect(() => {
+    if (selectedNote) {
+      setDraftContent(selectedNote.content || '');
+    } else {
+      setDraftContent('');
+    }
+  }, [selectedNoteId]);
+
+  const filteredNotes = notes.filter((n) =>
+    n.title.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const triggerRefresh = () => setRefreshTrigger((v) => v + 1);
+
+  const handleSelectByTitle = (title) => {
+    const found = notes.find((n) => n.title === title);
+    if (found) setSelectedNoteId(found.id);
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 8,
-        height: '100%',
-        width: '100%',
-        overflow: 'hidden',
-      }}
+    <Split
+      className="split-layout"
+      sizes={[15, 25, 25, 35]}
+      minSize={120}
+      gutterSize={6}
+      direction="horizontal"
     >
-      <NotesList
-        notes={notes}
-        selectedNoteId={selectedNoteId}
-        onSelect={setSelectedNoteId}
-      />
+      <div className="panel">
+        <NotesList
+          notes={filteredNotes}
+          selectedNoteId={selectedNoteId}
+          onSelect={setSelectedNoteId}
+        />
+      </div>
 
-      <NoteEditor
-        selectedNote={selectedNote}
-        notes={notes}
-        setNotes={setNotes}
-        selectedNoteId={selectedNoteId}
-        setSelectedNoteId={setSelectedNoteId}
-        onNotesUpdated={handleNotesUpdated}
-      />
+      <div className="panel">
+        <NoteEditor
+          selectedNote={selectedNote}
+          notes={notes}
+          setNotes={setNotes}
+          selectedNoteId={selectedNoteId}
+          setSelectedNoteId={setSelectedNoteId}
+          onNotesUpdated={triggerRefresh}
+          draftContent={draftContent}
+          setDraftContent={setDraftContent}
+        />
+      </div>
 
-      <MarkdownPreview selectedNote={selectedNote} />
+      <div className="panel">
+        <MarkdownPreview
+          content={draftContent}
+          onSelectNoteByTitle={handleSelectByTitle}
+        />
+      </div>
 
-      <div
-        className="panel"
-        style={{ flex: 3, padding: 0, height: '100%', minWidth: '420px' }}
-      >
+      <div className="panel">
         <GraphView
           onSelectNode={setSelectedNoteId}
           refreshTrigger={refreshTrigger}
+          themeKey={themeKey}
         />
       </div>
-    </div>
+    </Split>
   );
 };
 

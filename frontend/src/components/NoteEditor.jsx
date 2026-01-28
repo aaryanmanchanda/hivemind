@@ -9,51 +9,56 @@ const NoteEditor = ({
   selectedNoteId,
   setSelectedNoteId,
   onNotesUpdated,
+  draftContent,
+  setDraftContent,
 }) => {
   const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
 
   useEffect(() => {
     if (selectedNote) {
       setTitle(selectedNote.title || '');
-      setContent(selectedNote.content || '');
+      setDraftContent(selectedNote.content || '');
     } else {
       setTitle('');
-      setContent('');
+      setDraftContent('');
     }
-  }, [selectedNote]);
+  }, [selectedNote, setDraftContent]);
 
   const handleSave = async () => {
-    try {
-      if (selectedNoteId) {
-        const res = await client.put(`/notes/${selectedNoteId}`, {
-          title,
-          content,
-        });
-
-        const updated = res.data;
-
-        setNotes((prev) =>
-          prev.map((n) => (n.id === updated.id ? updated : n))
-        );
-      } else {
-        const res = await client.post('/notes', { title, content });
-        const created = res.data;
-
-        setNotes((prev) => [...prev, created]);
-        setSelectedNoteId(created.id);
-      }
-
-      onNotesUpdated();
-    } catch (err) {
-      console.error(err);
+    if (selectedNoteId) {
+      const res = await client.put(`/notes/${selectedNoteId}`, {
+        title,
+        content: draftContent,
+      });
+      const updated = res.data;
+      setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+    } else {
+      const res = await client.post('/notes', { title, content: draftContent });
+      const created = res.data;
+      setNotes((prev) => [...prev, created]);
+      setSelectedNoteId(created.id);
     }
+    onNotesUpdated();
+  };
+
+  const handleDelete = async () => {
+    const deletedId = selectedNoteId;
+    await client.delete(`/notes/${deletedId}`);
+    setNotes((prev) => prev.filter((n) => n.id !== deletedId));
+    setSelectedNoteId(null);
+    setDraftContent('');
+    onNotesUpdated();
   };
 
   return (
     <div
       className="panel"
-      style={{ flex: 2, display: 'flex', flexDirection: 'column', padding: 8 }}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        padding: 8,
+      }}
     >
       <input
         className="input"
@@ -66,14 +71,27 @@ const NoteEditor = ({
       <textarea
         className="input"
         placeholder="Write markdown..."
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        style={{ flex: 1, resize: 'none', marginBottom: 8 }}
+        value={draftContent}
+        onChange={(e) => setDraftContent(e.target.value)}
+        style={{
+          flex: 1,
+          resize: 'none',
+          height: '100%',
+          marginBottom: 8,
+        }}
       />
 
-      <button className="button-primary" onClick={handleSave}>
-        Save
-      </button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="button-primary" onClick={handleSave}>
+          Save
+        </button>
+
+        {selectedNote && (
+          <button className="delete-button" onClick={handleDelete}>
+            Delete
+          </button>
+        )}
+      </div>
     </div>
   );
 };

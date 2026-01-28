@@ -4,19 +4,118 @@ html, body, #root {
     height: 100%;
     margin: 0;
   }
+  /* src/theme/global.css */
+
+/* add near top */
+:root {
+    --theme-mode: dark;
+  }
+  
+  [data-theme-mode="light"] {
+    --theme-mode: light;
+  }
+  
+ /* src/theme/global.css */
+
+/* REMOVE existing markdown-preview color rules and REPLACE with the following */
+
+/* Base markdown */
+
+.markdown-preview {
+    line-height: 1.6;
+  }
+  
+  /* DARK THEMES */
+  
+  [data-theme-mode="dark"] .markdown-preview h1 {
+    color: color-mix(in srgb, var(--accent) 85%, white);
+  }
+  
+  [data-theme-mode="dark"] .markdown-preview h2 {
+    color: color-mix(in srgb, var(--accent) 70%, white);
+  }
+  
+  [data-theme-mode="dark"] .markdown-preview strong {
+    color: color-mix(in srgb, var(--accent) 80%, white);
+  }
+  
+  [data-theme-mode="dark"] .markdown-preview em {
+    color: color-mix(in srgb, var(--accent) 60%, white);
+  }
+  
+  [data-theme-mode="dark"] .obsidian-link {
+    color: color-mix(in srgb, var(--accent) 90%, white);
+  }
+  
+  /* LIGHT THEMES – high contrast */
+  
+  /* src/theme/global.css */
+
+/* LIGHT THEMES – accent-based but darkened */
+
+[data-theme-mode="light"] .markdown-preview h1 {
+    color: color-mix(in srgb, var(--accent) 70%, black);
+  }
+  
+  [data-theme-mode="light"] .markdown-preview h2 {
+    color: color-mix(in srgb, var(--accent) 60%, black);
+  }
+  
+  [data-theme-mode="light"] .markdown-preview h3 {
+    color: color-mix(in srgb, var(--accent) 55%, black);
+  }
+  
+  [data-theme-mode="light"] .markdown-preview strong {
+    color: color-mix(in srgb, var(--accent) 80%, black);
+    font-weight: 700;
+  }
+  
+  [data-theme-mode="light"] .markdown-preview em {
+    color: color-mix(in srgb, var(--accent) 75%, black);
+  }
+  
+  [data-theme-mode="light"] .markdown-preview code {
+    background: color-mix(in srgb, var(--accent) 12%, white);
+    color: color-mix(in srgb, var(--accent) 25%, black);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  
+  [data-theme-mode="light"] .obsidian-link {
+    color: color-mix(in srgb, var(--accent) 30%, black);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, black);
+  }
+  
+  [data-theme-mode="light"] .markdown-preview blockquote {
+    color: color-mix(in srgb, var(--accent) 45%, black);
+    border-left: 3px solid color-mix(in srgb, var(--accent) 45%, black);
+  }
+  
+  
+  /* Logo */
+  
+  .logo-text {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    margin-right: 12px;
+  }
   
   body {
     margin: 0;
-    background: var(--bg-main);
+    background: black;
     color: var(--text-main);
     font-family: system-ui, sans-serif;
   }
   
   .panel {
     background: var(--bg-panel);
-    border-radius: 10px;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.04),
-                0 8px 30px rgba(0,0,0,0.35);
+    /*border-radius: 10px;*/
+    border-left-width: 0.5px;
+    border-right-width: 0.5px;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    border-style:solid;
   }
   
   .notes-list-item {
@@ -53,5 +152,179 @@ html, body, #root {
     cursor: pointer;
     border-radius: 6px;
     font-weight: 600;
+  }
+  /* src/theme/global.css (append) */
+
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  
+  .search-input {
+    flex: 1;
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+  
+  .theme-select {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border-radius: 6px;
+    padding: 6px;
+  }
+  
+  .notes-list {
+    overflow-y: auto;
+    height: 100%;
+  }
+  
+  .delete-button {
+    background: #c43b3b;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  
+  /* src/theme/global.css (append) */
+
+@media (max-width: 900px) {
+    .desktop-only {
+      display: none;
+    }
+  }
+  
+  :root {
+    --md-h1: color-mix(in srgb, var(--accent) 90%, white);
+    --md-h2: color-mix(in srgb, var(--accent) 70%, white);
+    --md-bold: color-mix(in srgb, var(--accent) 80%, white);
+    --md-italic: color-mix(in srgb, var(--accent) 60%, white);
+    --md-link: color-mix(in srgb, var(--accent) 85%, white);
+  }
+  
+  .markdown-preview h1 {
+    color: var(--md-h1);
+  }
+  
+  .markdown-preview h2 {
+    color: var(--md-h2);
+  }
+  
+  .markdown-preview strong {
+    color: var(--md-bold);
+  }
+  
+  .markdown-preview em {
+    color: var(--md-italic);
+  }
+  
+  .obsidian-link {
+    color: var(--md-link);
+    text-decoration: none;
+    border-bottom: 1px solid var(--md-link);
+    cursor: pointer;
+  }
+  
+  .obsidian-link:hover {
+    opacity: 0.8;
+  }
+  
+  /* src/theme/global.css (append) */
+
+.split-layout {
+    display: flex;
+    height: 100%;
+    width: 100%;
+  }
+  
+.gutter {
+background: transparent;
+cursor: col-resize;
+position: relative;
+}
+
+.gutter::after {
+content: "";
+position: absolute;
+top: 6%;
+bottom: 6%;
+left: 50%;
+width: 2px;
+transform: translateX(-50%);
+background: color-mix(in srgb, var(--accent) 45%, transparent);
+border-radius: 2px;
+transition: background 0.2s ease;
+}
+
+.gutter:hover::after {
+background: var(--accent);
+}
+  /* src/theme/global.css (append) */
+
+.markdown-preview h1 {
+    color: color-mix(in srgb, var(--accent) 85%, white);
+    font-size: 1.9em;
+    font-weight: 700;
+  }
+  
+  .markdown-preview h2 {
+    color: color-mix(in srgb, var(--accent) 65%, white);
+    font-size: 1.5em;
+    font-weight: 600;
+  }
+  
+  .markdown-preview h3 {
+    color: color-mix(in srgb, var(--accent) 50%, white);
+  }
+  
+  .markdown-preview strong {
+    color: color-mix(in srgb, var(--accent) 80%, white);
+    font-weight: 600;
+  }
+  
+  .markdown-preview em {
+    color: color-mix(in srgb, var(--accent) 60%, white);
+    font-style: italic;
+  }
+  
+  .markdown-preview code {
+    color: color-mix(in srgb, var(--accent) 75%, white);
+    background: rgba(0,0,0,0.25);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+  }
+  
+  .obsidian-link {
+    color: color-mix(in srgb, var(--accent) 90%, white);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    cursor: pointer;
+  }
+  
+  .obsidian-link:hover {
+    opacity: 0.85;
+  }
+  
+  .markdown-preview ul li::marker {
+    color: var(--accent);
+  }
+  
+  .markdown-preview blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+    color: color-mix(in srgb, var(--accent) 55%, white);
+  }
+  
+  /* src/theme/global.css (additions) */
+
+.graph-container canvas {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 30%, transparent));
   }
   
