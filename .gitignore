@@ -1,0 +1,18 @@
+# dependencies
+node_modules
+
+# env
+.env
+
+# build
+dist
+build
+
+# OS
+.DS_Store
+
+# logs
+npm-debug.log*
+
+backend/.env
+frontend/.env

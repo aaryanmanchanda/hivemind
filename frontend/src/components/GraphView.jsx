@@ -10,6 +10,31 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+function triggerWaterFloat(network) {
+  if (!network) return;
+
+  network.setOptions({
+    physics: {
+      enabled: true,
+      solver: 'forceAtlas2Based',
+      forceAtlas2Based: {
+        gravitationalConstant: -20,
+        springLength: 120,
+        springConstant: 0.02,
+        damping: 0.9,
+      },
+    },
+  });
+
+  setTimeout(() => {
+    network.setOptions({
+      physics: {
+        enabled: false,
+      },
+    });
+  }, 1200);
+}
+
 const GraphView = ({ onSelectNode, refreshTrigger }) => {
   const containerRef = useRef(null);
   const networkRef = useRef(null);
@@ -71,9 +96,7 @@ const GraphView = ({ onSelectNode, refreshTrigger }) => {
         if (!newEdgeIds.includes(id)) edgesRef.current.remove(id);
       });
 
-      if (networkRef.current) {
-        networkRef.current.stabilize(50);
-      }
+      triggerWaterFloat(networkRef.current);
     } catch (err) {
       console.error(err);
     }
@@ -83,9 +106,7 @@ const GraphView = ({ onSelectNode, refreshTrigger }) => {
     if (!networkRef.current) {
       const options = {
         physics: {
-          enabled: true,
-          solver: 'forceAtlas2Based',
-          stabilization: false,
+          enabled: false,
         },
         interaction: {
           hover: true,
@@ -124,6 +145,11 @@ const GraphView = ({ onSelectNode, refreshTrigger }) => {
             easingFunction: 'easeInOutQuad',
           },
         });
+
+        networkRef.current.setOptions({
+          physics: { enabled: false },
+        });
+
         initializedRef.current = true;
       }
     }
